@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#190f24" />
+  <title>A Birthday Surprise</title>
+  <style>
+    :root {
+      --bg: #190f24;
+      --panel: rgba(255,255,255,.09);
+      --pink: #ff83ad;
+      --gold: #f5d58a;
+      --text: #fff8fc;
+      --muted: #dfccda;
+    }
+    * {
+      box-sizing: 
+      border-box; 
+    }
+
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+      background: radial-gradient(circle at 15% 10%, #f009c6 0, transparent 34%),
+                  radial-gradient(circle at 85% 80%, #6908b8 0, transparent 35%), var(--bg);
+    }
+    button, input { font: inherit; }
+    .screen { min-height: 100vh; display: grid; place-items: center; padding: 22px; }
+    .login-card, .content-card {
+      width: min(940px, 100%); border: 1px solid rgba(255,255,255,.17);
+      background: var(--panel); backdrop-filter: blur(14px);
+      border-radius: 26px; box-shadow: 0 24px 80px rgba(0,0,0,.35);
+    }
+    .login-card { max-width: 440px; padding: 36px 30px; text-align: center; }
+    .eyebrow { color: var(--gold); letter-spacing: .18em; text-transform: uppercase; font: 12px Arial, sans-serif; }
+    h1 { font-size: clamp(2.1rem, 6vw, 4rem); margin: 12px 0; color: var(--pink); }
+    .login-card p, .intro { color: var(--muted); line-height: 1.7; }
+    label { display: block; text-align: left; margin: 18px 0 7px; font: 13px Arial, sans-serif; color: var(--muted); }
+    input {
+      width: 100%; padding: 14px 15px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.22); background: rgba(0,0,0,.22);
+      color: white; outline: none;
+    }
+    input:focus { border-color: var(--pink); }
+    .btn {
+      border: 0; border-radius: 999px; padding: 13px 22px; margin-top: 18px;
+      color: #291323; background: linear-gradient(100deg, var(--pink), var(--gold));
+      cursor: pointer; font: bold 14px Arial, sans-serif;
+    }
+    .btn.secondary { color: white; background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.2); }
+    .error { min-height: 20px; color: #ffb5c8; font: 13px Arial, sans-serif; }
+    #surprise { display: none; width: min(1050px, 100%); }
+    .content-card { padding: clamp(20px, 4vw, 42px); text-align: center; }
+    .topline { color: var(--gold); font: 13px Arial, sans-serif; letter-spacing: .1.8em; text-transform: uppercase; }
+    .greeting { margin: 8px 0 10px; }
+    .typewriter {
+      max-width: 760px; min-height: 112px; margin: 0 auto 25px;
+      color: var(--muted); font-size: clamp(1rem, 2.3vw, 1.2rem); line-height: 1.5;
+      white-space: pre-wrap; 
+    }
+    /* #typedText{text-align:justify; display:inline-block;} */
+    .cursor { display: inline-block; width: 2px; height: 1em; background: var(--pink); vertical-align: -2px; animation: blink .8s steps(2) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .media-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; }
+    .media-box { min-width: 0; border-radius: 18px; overflow: hidden; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.12); }
+    .media-box h2 { font-size: 1.1rem; color: var(--gold); font-weight: normal; }
+    .slideshow { height: 550px; position: relative; overflow: hidden; background: #100b17; }
+    .slide {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit:cover;
+      opacity: 0; transition: opacity 1.2s ease-in-out;
+    }
+    .slide.active { opacity: 1; }
+    video { width: 100%; height: 340px; object-fit: contain; background: #08060b; display: block; }
+    .media-caption { padding: 0 14px 14px; color: var(--muted); font: 13px Arial, sans-serif; }
+    .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
+    .footer { color: #cdb9ca; font: 12px Arial, sans-serif; margin-top: 25px; }
+    @media (max-width: 700px) {
+      .media-grid { grid-template-columns: 1fr; }
+      .slideshow, video { height: 400px; }
+      .login-card { padding: 30px 22px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="screen">
+    <section class="login-card" id="loginScreen">
+      <div class="eyebrow">A little surprise, made with love</div>
+      <div style="font-size:52px;margin:18px 0 4px">🎁</div>
+      <h1>For You</h1>
+      <p>Something special is waiting behind this little door. Enter your details to open your birthday surprise.</p>
+      <form id="loginForm">
+        <label for="username">Your name</label>
+        <input id="username" autocomplete="username" placeholder="Enter your name" required />
+        <label for="password">Secret password</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="Enter the password" required />
+        <button class="btn" type="submit">Unlock your surprise ✨</button>
+        <div class="error" id="loginError" role="alert"></div>
+      </form>
+      <div class="footer">A birthday memory created just for you ❤️</div>
+    </section>
+
+    <section id="surprise">
+      <div class="content-card">
+        <div class="topline">Today is all about celebrating you</div>
+        <h1 class="greeting">Happy Birthday, <span id="recipientName">best girl</span>! 🎂</h1>
+        <p class="typewriter"><span id="typedText"></span><span class="cursor"></span></p>
+
+        <div class="media-grid">
+          <section class="media-box">
+            <h2>Beautiful memories 📸</h2>
+            <div class="slideshow" id="slideshow">
+              <!-- Add your images in assets/ and list their filenames in the JavaScript below. -->
+            </div>
+            <p class="media-caption">Every picture holds a memory worth keeping.</p>
+          </section>
+          <section class="media-box">
+            <h2>Our special moment 🎬</h2>
+            <!-- The video's own audio is retained. Replace birthday-video.mp4 with your video filename. -->
+            <video id="birthdayVideo" controls playsinline preload="metadata">
+              <source src="https://res.cloudinary.com/bvxbrt1u/video/upload/v1797406371/Dammybirthdayvid.mp4" type="video/mp4" />
+              Your browser does not support HTML video.
+            </video>
+            <p class="media-caption">A little video message, especially for you.</p>
+          </section>
+        </div>
+
+        <div class="controls">
+          <button class="btn" id="musicButton" type="button">Play photo background music ♫</button>
+          <button class="btn secondary" id="restartButton" type="button">Replay birthday message</button>
+        </div>
+        <p class="footer">May your new year be filled with love, laughter and beautiful surprises. ❤️</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add your own royalty-free or personally owned music file here. -->
+  <audio id="photoMusic" src="./Stand by you spyro .mp3" loop preload="none"></audio>
+
+  <script>
+    // ================= PERSONALISE THIS SECTION =================
+    const CONFIG = {
+      recipient: "best girl",
+      username: "Oluwadamilola",
+      password: "bestie",
+      birthdayMessage:
+        `My girl, my person, my gee🥹
+        A whole decade of friendship, memories, growth, laughter and everything in between. If there is one thing I don’t take for granted, it is the gift of having you in my corner.
+
+        Dammy, you have been such a solid part of my story, and I hope you never underestimate how much your presence means to me. Some friendships are simply a blessing, and yours is one I will always be grateful for. From our university days to where we are today, I wouldn’t trade the memories for anything.
+
+        One thing I particularly appreciate about you is how you carry yourself, even when life is happening. I’ve watched you navigate difficult seasons, make tough decisions, start over when necessary and keep showing up for yourself. Even when things are far from perfect, you somehow find the strength to keep moving.
+
+        Oluwadamilola mi, as you step into another year, my prayer is that life becomes even more beautiful for you, may you experience the kind of joy that leaves no room for doubt, the kind of favour that announces you without you having to struggle for recognition and the fulfilment of prayers you haven’t even found the words to express.
+
+        Thank you for being you, for the memories, for the laughter and for being a constant through so many chapters. I love you xoxo 💋`,
+      // Put image files inside the assets folder and add their exact filenames here.
+      photos: [
+        "./pic1.jpg",
+        "./pic2.jpg",
+        "./pic3.jpg",
+        "./pic4.jpg",
+        "./pic5.jpg",
+        "./pic6.jpg",
+        "./pic7.jpg",
+        "./pic8.jpg",
+        "./pic9.jpg",
+        "./pic10.jpg",
+       
+      ],
+      slideDuration: 4200
+    };
+    // ============================================================
+
+    const loginForm = document.getElementById("loginForm");
+    const loginScreen = document.getElementById("loginScreen");
+    const surprise = document.getElementById("surprise");
+    const loginError = document.getElementById("loginError");
+    const typedText = document.getElementById("typedText");
+    const photoMusic = document.getElementById("photoMusic");
+    const video = document.getElementById("birthdayVideo");
+    const musicButton = document.getElementById("musicButton");
+
+    document.getElementById("recipientName").textContent = CONFIG.recipient;
+
+    loginForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const enteredUser = document.getElementById("username").value.trim().toLowerCase();
+      const enteredPassword = document.getElementById("password").value;
+
+      if (enteredUser === CONFIG.username.toLowerCase() &&
+          enteredPassword === CONFIG.password) {
+        loginScreen.style.display = "none";
+        surprise.style.display = "block";
+        surprise.style.textAlign = "justify"
+        startBirthdayExperience();
+      } else {
+        loginError.textContent = "That doesn't look quite right. Please try again. 💗";
+      }
+    });
+
+    let typingTimer;
+    function typeBirthdayMessage() {
+      clearInterval(typingTimer);
+      typedText.textContent = "";
+      let index = 0;
+      typingTimer = setInterval(() => {
+        typedText.textContent += CONFIG.birthdayMessage.charAt(index);
+        index++;
+        if (index >= CONFIG.birthdayMessage.length) clearInterval(typingTimer);
+      }, 80);
+    }
+
+    let slideIndex = 0;
+    let slideTimer;
+    function createSlideshow() {
+      const slideshow = document.getElementById("slideshow");
+      slideshow.innerHTML = "";
+      CONFIG.photos.forEach((photo, index) => {
+        const img = document.createElement("img");
+        img.src = photo;
+        img.alt = `Birthday memory ${index + 1}`;
+        img.className = "slide" + (index === 0 ? " active" : "");
+        img.onerror = () => {
+          img.style.display = "none";
+          console.warn("Could not load image:", photo);
+        };
+        slideshow.appendChild(img);
+      });
+
+      const slides = slideshow.querySelectorAll(".slide");
+      if (slides.length > 1) {
+        slideTimer = setInterval(() => {
+          slides[slideIndex].classList.remove("active");
+          slideIndex = (slideIndex + 1) % slides.length;
+          slides[slideIndex].classList.add("active");
+        }, CONFIG.slideDuration);
+      }
+    }
+
+    function startBirthdayExperience() {
+      typeBirthdayMessage();
+      createSlideshow();
+      // Audio starts after login, a user gesture, but browsers may still block it.
+      photoMusic.play().then(() => {
+        musicButton.textContent = "Pause photo background music ♫";
+      }).catch(() => {
+        musicButton.textContent = "Play photo background music ♫";
+      });
+    }
+
+    musicButton.addEventListener("click", async () => {
+      if (photoMusic.paused) {
+        try {
+          await photoMusic.play();
+          musicButton.textContent = "Pause photo background music ♫";
+        } catch {
+          musicButton.textContent = "Music could not play — check the audio file";
+        }
+      } else {
+        photoMusic.pause();
+        musicButton.textContent = "Play photo background music ♫";
+      }
+    });
+
+    // Stop the photo soundtrack while the video plays so the two tracks don't clash.
+    video.addEventListener("play", () => {
+      photoMusic.pause();
+      musicButton.textContent = "Play photo background music ♫";
+    });
+    video.addEventListener("ended", () => {
+      // Do not force music on; the visitor can restart it with the music button.
+    });
+
+    document.getElementById("restartButton").addEventListener("click", () => {
+      typeBirthdayMessage();
+      if (slideTimer) clearInterval(slideTimer);
+      slideIndex = 0;
+      createSlideshow();
+    });
+  </script>
+</body>
+</html>
